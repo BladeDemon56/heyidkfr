@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "beam-mod",
+  "version": "${version}",
+  "name": "Beam Method",
+  "description": "Queue player-authored private chat messages with configurable delays.",
+  "authors": ["Beam Mod contributors"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.beam.BeamMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "minecraft": "1.21.4",
+    "java": ">=21"
+  }
+}
