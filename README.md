@@ -30,4 +30,4 @@ Durations accept milliseconds, seconds, or minutes (`500ms`, `2s`, `1m`); a numb
 
 ## Build
 
-Requires Java 21. Run `./gradlew build` to build against Minecraft 1.21.4, Yarn mappings, Fabric Loader, and Fabric API.
+Requires Java 21. Run `./gradlew build` to build against Minecraft 1.21.5, Yarn mappings, Fabric Loader, and Fabric API.
