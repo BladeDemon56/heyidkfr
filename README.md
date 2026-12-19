@@ -7,16 +7,16 @@ Beam Method is a Fabric client mod for sending a user-configured sequence of sta
 Set up the message sequence with `/methodset`. A message is wrapped in angle brackets; an optional delay after it controls the gap before the next message:
 
 ```text
-/methodset <hey> 1s, <wsp> 2s, <i have a question> 1s, <can you be my teammate for a mctier's events?>
+/methodset hey 1s, wsp 2s, i have a question 1s, can you be my teammate for a mctier's events?
 ```
 
 The first message is sent immediately when you start. It targets the nearest other player within 50 blocks, and keeps that same target for the sequence. Each configured delay is the gap after its message. A message without an explicit delay uses the default gap of two seconds.
 
-The trigger key defaults to **F** and can be remapped in **Options → Controls → Beam Method**. Press it once to start the sequence. Press it again while the sequence is running to skip the current wait and send the next message immediately. If there is no sequence running, pressing it again starts a fresh sequence and picks the nearest player again. You can also use `/method` instead of the key.
+The trigger key defaults to **F** and can be remapped in **Options → Controls → Beam Method**. Press it once to start the sequence. It only starts when connected to a server and another player is within 50 blocks; otherwise Beam Method reports why it could not start. Press it again while the sequence is running to skip the current wait and send the next message immediately. If there is no sequence running, pressing it again starts a fresh sequence and picks the nearest player again. Use `/method` as a command fallback or `/method status` to check the state.
 
 ## Commands
 
-- `/methodset <items>` replaces and saves the sequence. Example: `/methodset <hello> 1s, <how are you?> 2s`
+- `/methodset <items>` replaces and saves the sequence. Write messages normally, separated by commas; put an optional delay after a message. Example: `/methodset hello 1s, how are you? 2s`. Angle brackets remain optional for compatibility.
 - `/methodset add <items>` appends messages.
 - `/methodset list` shows saved messages and their delays.
 - `/methodset remove <index>` removes a message (list positions start at 1).

@@ -67,7 +67,7 @@ public final class MethodSetCommand {
     private static int replace(FabricClientCommandSource source, String input) {
         List<MethodEntry> entries = parseItems(input, MethodManager.getDefaultGapTicks());
         if (entries == null || entries.isEmpty()) {
-            feedback(source, "§cUse /methodset <hey> 1s, <wsp> 2s, <your next message>. Each optional delay is the gap after that message.");
+            feedback(source, "§cUse /methodset hey 1s, wsp 2s, your next message. Brackets are optional; each delay is the gap after that message.");
             return 0;
         }
         if (!MethodManager.setMethods(entries)) {
@@ -81,7 +81,7 @@ public final class MethodSetCommand {
     private static int add(FabricClientCommandSource source, String input) {
         List<MethodEntry> entries = parseItems(input, MethodManager.getDefaultGapTicks());
         if (entries == null || entries.isEmpty()) {
-            feedback(source, "§cUse /methodset add <message> 1s, <another message> 2s.");
+            feedback(source, "§cUse /methodset add message 1s, another message 2s.");
             return 0;
         }
         List<MethodEntry> combined = new ArrayList<>(MethodManager.getMethods());
@@ -96,36 +96,38 @@ public final class MethodSetCommand {
 
     private static List<MethodEntry> parseItems(String input, long defaultGap) {
         List<MethodEntry> entries = new ArrayList<>();
-        int cursor = 0;
-        while (cursor < input.length()) {
-            while (cursor < input.length() && Character.isWhitespace(input.charAt(cursor))) cursor++;
-            if (cursor >= input.length() || input.charAt(cursor) != '<') return null;
+        for (String item : input.split(",", -1)) {
+            String part = item.trim();
+            if (part.isEmpty()) return null;
 
-            int closing = input.indexOf('>', cursor + 1);
-            if (closing < 0) return null;
-            String message = input.substring(cursor + 1, closing).trim();
-            if (message.isEmpty() || message.length() > MethodManager.MAX_MESSAGE_LENGTH) return null;
-            cursor = closing + 1;
-            while (cursor < input.length() && Character.isWhitespace(input.charAt(cursor))) cursor++;
+            // Keep the original angle-bracket form working, but allow plain messages too:
+            // "hey 1s" or "i have a question 2s".
+            String messagePart = part;
+            String explicitDelay = null;
+            if (part.startsWith("<")) {
+                int closing = part.indexOf('>');
+                if (closing < 0) return null;
+                messagePart = part.substring(1, closing).trim();
+                String remainder = part.substring(closing + 1).trim();
+                if (!remainder.isEmpty()) explicitDelay = remainder;
+            } else {
+                Matcher trailingDelay = Pattern.compile("\\s+(\\d+(?:\\.\\d+)?(?:ms|s|m)?)$", Pattern.CASE_INSENSITIVE)
+                        .matcher(part);
+                if (trailingDelay.find()) {
+                    explicitDelay = trailingDelay.group(1);
+                    messagePart = part.substring(0, trailingDelay.start()).trim();
+                }
+            }
 
+            if (messagePart.isEmpty() || messagePart.length() > MethodManager.MAX_MESSAGE_LENGTH) return null;
             long gap = defaultGap;
-            if (cursor < input.length() && input.charAt(cursor) != ',') {
-                int comma = input.indexOf(',', cursor);
-                int end = comma < 0 ? input.length() : comma;
-                String delay = input.substring(cursor, end).trim();
-                Long parsedDelay = parseDelayTicks(delay);
+            if (explicitDelay != null) {
+                Long parsedDelay = parseDelayTicks(explicitDelay);
                 if (parsedDelay == null) return null;
                 gap = parsedDelay;
-                cursor = end;
             }
-            entries.add(new MethodEntry(message, gap));
+            entries.add(new MethodEntry(messagePart, gap));
             if (entries.size() > MethodManager.MAX_METHODS) return null;
-
-            while (cursor < input.length() && Character.isWhitespace(input.charAt(cursor))) cursor++;
-            if (cursor == input.length()) break;
-            if (input.charAt(cursor) != ',') return null;
-            cursor++;
-            if (cursor == input.length()) return null;
         }
         return entries;
     }
@@ -154,7 +156,7 @@ public final class MethodSetCommand {
     private static int show(FabricClientCommandSource source) {
         List<MethodEntry> entries = MethodManager.getMethods();
         if (entries.isEmpty()) {
-            feedback(source, "§eNo saved messages. Example: /methodset <hey> 1s, <wsp> 2s, <question>");
+            feedback(source, "§eNo saved messages. Example: /methodset hey 1s, wsp 2s, your question");
             return 1;
         }
         feedback(source, "§aSaved messages (delay shown is the gap after the message):");
